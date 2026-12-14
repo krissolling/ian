@@ -57,6 +57,17 @@ In our test, two finalists had equal-width digits by default. The third needed `
   <img src="docs/figures/tabular-figures.png" alt="Fira Sans with proportional and tabular figures. With tnum enabled, 11:11, 09:45 and 20:00 each measure 2.480 em.">
 </picture>
 
+## How Ian measures type
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/serif-foot-mobile.png">
+  <img src="docs/figures/serif-foot.png" alt="The left foot of H in Poppins, Arvo, Libre Bodoni and EB Garamond, enlarged to compare foot width, tip thickness and bracketing.">
+</picture>
+
+Arvo and Libre Bodoni have similar foot widths relative to the stem. Their serif tips are 88% and 19% of the stem thickness respectively.
+
+[See how Ian measures serifs, storeys, terminals and contrast, and how it estimates style.](docs/measurements.md)
+
 ## Setup
 
 Install [uv](https://docs.astral.sh/uv/) and index a folder of trusted fonts.
