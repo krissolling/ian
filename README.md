@@ -1,25 +1,28 @@
 # Ian
 
-Ian is a local [MCP](https://modelcontextprotocol.io/) server that lets your agent search your font library by letterform, script coverage and family range, then proof the shortlist on real copy.
+**Search your font library with a screenshot or in plain language.** Ian is a local [MCP](https://modelcontextprotocol.io/) server that lets your agent match letterforms, check font features and proof real copy.
 
-> We’re designing a festival identity for Łódź, Αθήνα and София. Find a sans with a double-storey `a` and a single-storey `g`. We need at least five weights for posters, italics for the programme and tabular figures for timetables. Proof the city names and show three options blind.
+> What’s the serif on this book jacket? Set the title in my three closest matches. Then show me a heavier cut with less contrast.
 
-In one library, three faces passed. Two had equal-width digits by default. The third needed `tnum` enabled in the timetable style.
+> Find a serif with less contrast than Baskerville, a double-storey `a`, oldstyle figures and an italic. Keep the upright cuts between weights 400 and 500.
+
+Your agent reads the screenshot. Ian compares the crop against local faces and alternates. Visual similarity alone can’t establish identity.
 
 ## Briefs to give your agent
 
 | Application | Brief |
 |---|---|
-| Identity refresh | “Find a sans close to Univers 55 Roman in the shape of its `R` and x-height, with more open apertures. Proof both wordmarks side by side.” |
-| Annual report | “Find a serif with oldstyle figures in running text. Verify that `lnum` changes the figures and that the digits align in the accounts. Show the settings for each use.” |
-| Packaging | “Fit the longest product name into 48 mm at 16 pt. Explore the width axis first. If we need another family, keep the stem weight and cap height close.” |
-| Wordmark | “Proof ‘agave’ in Graphik with both forms of `a`. Which stylistic set makes the switch? How much does the wordmark widen?” |
+| Wordmark | “Find regular and medium sans faces with a `G` like this one. Proof ‘GRAIN’ blind so I can check the diagonal cut on the bar.” |
+| Editorial | “Proof this headline at both optical-size extremes, at weights 400 and 900 where available. Hold the point size fixed.” |
+| Packaging | “Fit this product name into 48 mm at 16 pt. Try the width axis before changing families.” |
 | Type design | “Compare two cuts on `nnnonnoo`. Separate changes in ink width from changes in mean sidebearings. Did the counter of `n` narrow too?” |
-| Brand rollout | “Compare the desktop and web releases. Which files support the Polish names, small caps and tabular figures? Verify the features on the supplied copy.” |
+| Brand rollout | “Check the desktop and web releases for Polish names, small caps and tabular figures on this copy.” |
 
 ## From brief to proof
 
-The festival brief starts with `shortlist`.
+> For a festival in Łódź, Αθήνα and София, find a sans with a double-storey `a`, single-storey `g`, five weights, italics and tabular figures.
+
+Your agent can turn that into a `shortlist` call.
 
 ```json
 {
@@ -35,7 +38,7 @@ The festival brief starts with `shortlist`.
 }
 ```
 
-Ian checks the family range and shapes each line in the shortlisted face. Compare candidates with `blind_specimens`, then proof the chosen weights and italics separately.
+In our test, two finalists had equal-width digits by default. The third needed `tnum` enabled for the timetable.
 
 ## Setup
 
@@ -62,7 +65,7 @@ Add Ian to your MCP client, replace the checkout path and reconnect.
 }
 ```
 
-Verify the index with `catalogue_fonts` without arguments.
+Verify the index by calling `catalogue_fonts` with no arguments.
 
 ## Tool guide
 
