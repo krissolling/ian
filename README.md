@@ -1,19 +1,41 @@
 # Ian
 
-Ian is a local [MCP](https://modelcontextprotocol.io/) server that lets your agent compare typefaces and proof OpenType features and variable axes on real copy.
+Ian is a local [MCP](https://modelcontextprotocol.io/) server that lets your agent search your font library by letterform, script coverage and family range, then proof the shortlist on real copy.
 
-> Our navigation shifts when the active label gets heavier. In Roboto Flex, compare weight 600 with grade +100. Which keeps the labels in place? Show me both.
+> We’re designing a festival identity for Łódź, Αθήνα and София. Find a sans with a double-storey `a` and a single-storey `g`. We need at least five weights for posters, italics for the programme and tabular figures for timetables. Proof the city names and show three options blind.
 
-In our Roboto Flex test, `wght=600` widened **Exhibitions** by 5.0%, **Collection** by 4.5% and **Membership** by 4.0%. At `GRAD=100`, all three kept their default advances.
+In one library, three faces passed. Two had equal-width digits by default. The third needed `tnum` enabled in the timetable style.
 
 ## Briefs to give your agent
 
-| Task | Brief |
+| Application | Brief |
 |---|---|
-| Exhibition graphics | “‘Architecture and Design’ runs 4 pt over a 132 pt measure in Univers 55 Roman at 12 pt. Find three cuts that fit at the same size. Keep the x-height and stem weight close. Proof them blind.” |
-| Type design | “Compare these two cuts on `nnnonnoo`. Separate changes in ink width from changes in mean sidebearings. Did the counter of `n` narrow as well?” |
-| Wordmark | “Proof ‘agave’ in Graphik with the default and single-storey `a`. Which stylistic set makes the switch? How much does the wordmark widen?” |
-| Editorial substitution | “Use these two specimen crops to find a local substitute. Rank the closest faces by how well they preserve the supplied line breaks, then show me where the letterforms differ.” |
+| Identity refresh | “Find a sans close to Univers 55 Roman in the shape of its `R` and x-height, with more open apertures. Proof both wordmarks side by side.” |
+| Annual report | “Find a serif with oldstyle figures in running text. Verify that `lnum` changes the figures and that the digits align in the accounts. Show the settings for each use.” |
+| Packaging | “Fit the longest product name into 48 mm at 16 pt. Explore the width axis first. If we need another family, keep the stem weight and cap height close.” |
+| Wordmark | “Proof ‘agave’ in Graphik with both forms of `a`. Which stylistic set makes the switch? How much does the wordmark widen?” |
+| Type design | “Compare two cuts on `nnnonnoo`. Separate changes in ink width from changes in mean sidebearings. Did the counter of `n` narrow too?” |
+| Brand rollout | “Compare the desktop and web releases. Which files support the Polish names, small caps and tabular figures? Verify the features on the supplied copy.” |
+
+## From brief to proof
+
+The festival brief starts with `shortlist`.
+
+```json
+{
+  "criteria": {
+    "classes": ["sans", "two_storey_a", "one_storey_g"],
+    "covers": ["greek", "cyrillic"],
+    "min_weights": 5,
+    "has_italics": true
+  },
+  "lines": ["Programme — Łódź", "Αθήνα", "София", "09:45 – 11:30"],
+  "tabular": true,
+  "k": 3
+}
+```
+
+Ian checks the family range and shapes each line in the shortlisted face. Compare candidates with `blind_specimens`, then proof the chosen weights and italics separately.
 
 ## Setup
 
@@ -40,38 +62,7 @@ Add Ian to your MCP client, replace the checkout path and reconnect.
 }
 ```
 
-Ask the agent to call `catalogue_fonts` without arguments to verify the index.
-
-## Two tool calls
-
-**Exhibition graphics · `shortlist`**
-
-Require a 5% reduction in the mean advance of `n` and `o`. Hold the x-height-to-cap-height ratio within 0.03 and stem thickness within 0.01 em of Univers 55 Roman. Verify the title separately against the 11 em measure.
-
-```json
-{
-  "anchor": "Univers 55 Roman",
-  "criteria": {"classes": ["sans"]},
-  "change": {"advance_no_em": "less"},
-  "min_change_pct": 5,
-  "hold": {"xh_ratio": 0.03, "stem_em": 0.01},
-  "lines": ["Architecture and Design"],
-  "max_em": [11]
-}
-```
-
-**Navigation · `font_options`**
-
-Repeat with `{"wght": 600}` in place of `{"GRAD": 100}`. Each call measures all three labels against the file defaults and previews the first.
-
-```json
-{
-  "name": "Roboto Flex",
-  "lines": ["Exhibitions", "Collection", "Membership"],
-  "axes": {"GRAD": 100},
-  "preview": true
-}
-```
+Verify the index with `catalogue_fonts` without arguments.
 
 ## Tool guide
 
@@ -85,9 +76,9 @@ Repeat with `{"wght": 600}` in place of `{"GRAD": 100}`. Each call measures all 
 
 ## Working limits
 
-- HarfBuzz measures advances. Check overhangs and line breaks in the final layout. Shortlists verify up to 100 ranked candidates.
-- The catalogue supports TTF, OTF, TTC, OTC, WOFF and WOFF2. Use a `source_id` to select an exact file and face. Visual measurements depend on Latin reference glyphs. Screenshot matching takes one transcribed line per crop, using Latin A–Z, digits and spaces.
-- Indexes live in `.ian/`. Indexing is additive. For replaced files, set `FONTSIM_DB` to a fresh database path for both indexing and the MCP client. Optional classification data and preference weights are excluded.
+- Ian verifies up to 100 candidates using HarfBuzz advances. Check overhangs and line breaks in layout.
+- The catalogue reads TTF, OTF, TTC, OTC, WOFF and WOFF2. Visual measurements require Latin reference glyphs. Screenshot matching accepts one line of Latin A–Z, digits and spaces per crop.
+- Indexing adds files to `.ian/`. For replacements, set a fresh `FONTSIM_DB` path for indexing and the client. Optional classification data and weights are excluded.
 - Files are read locally. Your MCP client may send paths, copy, crops and specimens to its model provider.
 
 Run the synthetic tests with `uv run --locked python -m unittest discover -s tests`.
