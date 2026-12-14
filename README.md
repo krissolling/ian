@@ -4,9 +4,14 @@
 
 > What’s the serif on this book jacket? Set the title in my three closest matches. Then show me a heavier cut with less contrast.
 
-> Find a serif with less contrast than Baskerville, a double-storey `a`, oldstyle figures and an italic. Keep the upright cuts between weights 400 and 500.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/screenshot-match-mobile.png">
+  <img src="docs/figures/screenshot-match.png" alt="Ian matches a crop of “Forma” in Bodoni Moda to GFS Didot, Libre Bodoni and Playfair Display.">
+</picture>
 
-Your agent reads the screenshot. Ian compares the crop against local faces and alternates. Visual similarity alone can’t establish identity.
+Ian ranked these substitutes from 121 faces with Bodoni Moda excluded. A visual match can’t prove identity.
+
+> Find a serif with less contrast than Baskerville, a double-storey `a`, oldstyle figures and an italic. Keep the upright cuts between weights 400 and 500.
 
 ## Briefs to give your agent
 
@@ -17,6 +22,13 @@ Your agent reads the screenshot. Ian compares the crop against local faces and a
 | Packaging | “Fit this product name into 48 mm at 16 pt. Try the width axis before changing families.” |
 | Type design | “Compare two cuts on `nnnonnoo`. Separate changes in ink width from changes in mean sidebearings. Did the counter of `n` narrow too?” |
 | Brand rollout | “Check the desktop and web releases for Polish names, small caps and tabular figures on this copy.” |
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/optical-size-mobile.png">
+  <img src="docs/figures/optical-size.png" alt="An overlay of the capital R in Source Serif 4 at weight 400. “Rag” measures 1.896 em at optical size 8 and 1.530 em at 60.">
+</picture>
+
+At the same point size and weight, switching Source Serif 4 from `opsz=8` to `opsz=60` makes “Rag” **19.3% narrower**.
 
 ## From brief to proof
 
@@ -38,7 +50,12 @@ Your agent can turn that into a `shortlist` call.
 }
 ```
 
-In our test, two finalists had equal-width digits by default. The third needed `tnum` enabled for the timetable.
+In our test, two finalists had equal-width digits by default. The third needed `tnum` enabled for the timetable. Here’s how that setting works in Fira Sans.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/tabular-figures-mobile.png">
+  <img src="docs/figures/tabular-figures.png" alt="Fira Sans with proportional and tabular figures. With tnum enabled, 11:11, 09:45 and 20:00 each measure 2.480 em.">
+</picture>
 
 ## Setup
 
