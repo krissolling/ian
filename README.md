@@ -1,14 +1,23 @@
 # Ian
 
-Ian is a local [Model Context Protocol](https://modelcontextprotocol.io/) server for working with fonts. It gives a design agent access to the typefaces you already have and checks its recommendations against the actual files.
+Ian is a local [MCP](https://modelcontextprotocol.io/) server that lets your agent compare typefaces and proof OpenType features and variable axes on real copy.
 
-> I need a sans with a single-storey a. It has to fit “Birmingham International” in 11 em. Show me three options without telling me their names.
+> Our navigation shifts when the active label gets heavier. In Roboto Flex, compare weight 600 with grade +100. Which keeps the labels in place? Show me both.
 
-Ian can search your library, shape the words with HarfBuzz, reject candidates that exceed the limit and render an anonymous comparison. A vision-capable agent can choose by eye before revealing the names. You can also ask whether a different setting of the **same typeface** solves the problem.
+In our Roboto Flex test, `wght=600` widened **Exhibitions** by 5.0%, **Collection** by 4.5% and **Membership** by 4.0%. At `GRAD=100`, all three kept their default advances.
 
-## Get started
+## Briefs to give your agent
 
-You need [uv](https://docs.astral.sh/uv/) and a folder of trusted font files. The checkout pins Python 3.12. Run these commands from the checkout, replacing the example folder with your own.
+| Task | Brief |
+|---|---|
+| Exhibition graphics | “Find three narrower alternatives to Inter. Keep the x-height and stem weight close. Set ‘Architecture and Design’ at 12 pt in a 132 pt column. Show the finalists blind.” |
+| Type design | “Compare these two cuts on `nnnonnoo`. Separate changes in ink width from changes in mean sidebearings. Did the counter of `n` narrow as well?” |
+| Wordmark | “Find the single-storey `a` in Inter. Proof ‘agave’ with and without the alternate. Which feature changes the drawing, and how much width does it add?” |
+| Editorial substitution | “Use these two specimen crops to find a local substitute. Rank the closest faces by how well they preserve the supplied line breaks, then show me where the letterforms differ.” |
+
+## Setup
+
+Install [uv](https://docs.astral.sh/uv/) and index a folder of trusted fonts.
 
 ```sh
 git clone https://github.com/krissolling/ian.git
@@ -18,11 +27,7 @@ uv run --locked ian.py index "/absolute/path/to/fonts"
 uv run --locked ian.py status
 ```
 
-The indexer visits subfolders. You can pass several directories at once. It creates a visual index and a file catalogue under `.ian/`. The status command prints the number of source faces and how many have visual measurements. Fonts and databases are supplied locally.
-
-### Connect your agent
-
-Add this entry to your MCP client's configuration. Replace the directory with the **absolute path to the checkout**, and use the full path to `uv` if the client cannot find it.
+Add Ian to your MCP client, replace the checkout path and reconnect.
 
 ```json
 {
@@ -35,90 +40,54 @@ Add this entry to your MCP client's configuration. Replace the directory with th
 }
 ```
 
-Restart or reconnect your client. Ask the agent to call `catalogue_fonts` without arguments. The counts should match `ian.py status`. The server communicates over stdio and stays warm between calls. Running the serve command in a terminal by itself will wait for an MCP client.
+Ask the agent to call `catalogue_fonts` without arguments to verify the index.
 
-## Things to try
+## Two tool calls
 
-| Ask your agent | What Ian checks |
-|---|---|
-| “Which of my fonts can set both Αθήνα and Москва?” | Character coverage and actual shaping on separate lines |
-| “Can I change the a in this font without switching families?” | OpenType substitutions, outline construction and the supplied word |
-| “Make this weight heavier without moving my table columns.” | Sampled weight settings and line advances |
-| “Find a similar face that saves 6% on every station name.” | Each line separately at the same point size |
-| “Which local fonts look like this screenshot?” | The lettering inside a crop and its candidate settings |
-| “Show the finalists anonymously.” | Equal-size specimens with shuffled labels |
+**Exhibition graphics · `shortlist`**
 
-### Find fonts that fit
-
-Start with `shortlist`. For the opening example, the tool arguments would be
+Require a 5% reduction in the mean advance of `n` and `o`. Hold the x-height-to-cap-height ratio within 0.03 and stem thickness within 0.01 em of Inter. Verify the title separately against the 11 em measure.
 
 ```json
 {
-  "criteria": {"classes": ["sans", "one_storey_a"]},
-  "lines": ["Birmingham International"],
-  "max_em": [11],
-  "k": 3
+  "anchor": "Inter",
+  "criteria": {"classes": ["sans"]},
+  "change": {"advance_no_em": "less"},
+  "min_change_pct": 5,
+  "hold": {"xh_ratio": 0.03, "stem_em": 0.01},
+  "lines": ["Architecture and Design"],
+  "max_em": [11]
 }
 ```
 
-Use `criteria.targets` for preferences. Use `change`, `hold`, `max_em` and `require_effect` for requirements. Supply one line per writing system and direction. Use `covers` for broad coverage of a character set. The `script` field refers to handwriting style.
+**Navigation · `font_options`**
 
-Each result includes a reason. An empty or partial shortlist reflects the checked pool, which is capped at 100 ranked candidates. A width near miss is a rejected example. If a font is missing, inspect its versions with `catalogue_fonts` before concluding you do not have it.
-
-### Change one face
-
-Use the exact face name from a search or pass a catalogue `source_id` as `name` to `font_options`. The ID selects a specific file and collection member, even when multiple releases have the same name.
+Repeat with `{"wght": 600}` in place of `{"GRAD": 100}`. Each call measures all three labels against the file defaults and previews the first.
 
 ```json
 {
-  "name": "<source_id>",
-  "lines": ["Hamburg", "banana"],
-  "letter": "a",
-  "storeys": 1,
+  "name": "Roboto Flex",
+  "lines": ["Exhibitions", "Collection", "Membership"],
+  "axes": {"GRAD": 100},
   "preview": true
 }
 ```
-
-For variable fonts, set `axes` to exact coordinates or use `search_axis` to sample one axis. For instance, combine `"search_axis": "wght"` with `"max_drift_pct": 0` to check for heavier settings that preserve every supplied line's total advance. A preview shows the first line at equal size. Widths are advances in em. Equal advances do not guarantee identical ink bounds, tracking or paragraph breaks.
-
-### Compare a screenshot
-
-Give `recognize_font` a local image path, a transcription and a rectangle in original pixels. The calling agent reads the text and selects the crop. Exclude captions, logos and controls. Leave a small margin around the letters.
-
-```json
-{
-  "image_path": "/absolute/path/to/specimen.png",
-  "text": "Studio",
-  "region": [20, 30, 620, 190],
-  "review": true
-}
-```
-
-The matcher supports a single horizontal line of Latin A–Z, a–z, digits and spaces per input. It builds disposable caches on first use. A second crop of the same face can supply new letters. Letter suggestions are experimental. Use `rank_font_matches` in the same session to finish a blind review. A visual match cannot prove a font's identity.
 
 ## Tool guide
 
 | Task | Tools |
 |---|---|
-| Inspect files and resolve names | `catalogue_fonts`, `find_font_names`, `font_family` |
-| Discover and refine | `shortlist`, `search_fonts`, `alternatives`, `vocabulary` |
-| Inspect differences | `describe_font`, `compare_fonts` |
-| Verify copy and settings | `fit_text`, `font_options` |
-| Review anonymous specimens | `blind_specimens`, `reveal_specimens` |
-| Review screenshots | `recognize_font`, `rank_font_matches` |
+| Resolve files and versions | `catalogue_fonts`, `find_font_names`, `font_family` |
+| Select and refine | `shortlist`, `search_fonts`, `alternatives`, `vocabulary` |
+| Inspect and proof | `describe_font`, `compare_fonts`, `fit_text`, `font_options` |
+| Review blind | `blind_specimens`, `reveal_specimens` |
+| Match screenshots | `recognize_font`, `rank_font_matches` |
 
-## Local data and limits
+## Working limits
 
-- **File catalogue.** TTF, OTF, TTC, OTC, WOFF and WOFF2 are supported. The catalogue tracks versions by content digest and face index. Web font data is decoded in memory. Some legacy formats are recorded as unsupported.
-- **Visual index.** Similarity is based on measured desktop faces. Measurement depends on Latin reference glyphs. A file without those glyphs may still be found by name or verified against actual text through the catalogue. Default discovery excludes flagged trials and pixel designs. Both have explicit opt-ins.
-- **Optional labels.** A fresh index supports measured classes and proportions. Construction, mood and handwriting predictions require local labels and the optional classifier. Reference levels fall back to your library. Additional datasets, category templates, preference weights and confidence calibration are not distributed. Leave experimental preference ranking off.
-- **Updates.** Rerun `ian.py index` for additional folders. Visual indexing is additive and skips previously indexed paths. For replacements or removals, create a fresh database by setting `FONTSIM_DB` to a new absolute path and indexing all folders. Give your MCP client the same environment setting. Keep the previous database until you have checked the new one.
-- **Privacy.** The server reads files locally. Results can include paths, font names, text, image crops and rendered samples. Your MCP client may forward those to a model provider. Use trusted clients and files. Keep credentials, local configuration, fonts, screenshots, caches and databases out of Git. The software does not determine whether you have permission to redistribute a font.
+- HarfBuzz measures advances. Check overhangs and line breaks in the final layout. Shortlists verify up to 100 ranked candidates.
+- The catalogue supports TTF, OTF, TTC, OTC, WOFF and WOFF2. Use a `source_id` to select an exact file and face. Visual measurements depend on Latin reference glyphs. Screenshot matching takes one transcribed line per crop, using Latin A–Z, digits and spaces.
+- Indexes live in `.ian/`. Indexing is additive. For replaced files, set `FONTSIM_DB` to a fresh database path for both indexing and the MCP client. Optional classification data and preference weights are excluded.
+- Files are read locally. Your MCP client may send paths, copy, crops and specimens to its model provider.
 
-## Development
-
-```sh
-uv run --locked python -m unittest discover -s tests
-```
-
-Tests generate their own data, including a small font, a collection and a compressed web font. The stdio test indexes a temporary folder, launches the server and checks an actual MCP preview. No personal font library or model API key is required.
+Run the synthetic tests with `uv run --locked python -m unittest discover -s tests`.
