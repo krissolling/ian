@@ -10,9 +10,9 @@ In our Roboto Flex test, `wght=600` widened **Exhibitions** by 5.0%, **Collectio
 
 | Task | Brief |
 |---|---|
-| Exhibition graphics | “Find three narrower alternatives to Inter. Keep the x-height and stem weight close. Set ‘Architecture and Design’ at 12 pt in a 132 pt column. Show the finalists blind.” |
+| Exhibition graphics | “‘Architecture and Design’ runs 4 pt over a 132 pt measure in Univers 55 Roman at 12 pt. Find three cuts that fit at the same size. Keep the x-height and stem weight close. Proof them blind.” |
 | Type design | “Compare these two cuts on `nnnonnoo`. Separate changes in ink width from changes in mean sidebearings. Did the counter of `n` narrow as well?” |
-| Wordmark | “Find the single-storey `a` in Inter. Proof ‘agave’ with and without the alternate. Which feature changes the drawing, and how much width does it add?” |
+| Wordmark | “Proof ‘agave’ in Graphik with the default and single-storey `a`. Which stylistic set makes the switch? How much does the wordmark widen?” |
 | Editorial substitution | “Use these two specimen crops to find a local substitute. Rank the closest faces by how well they preserve the supplied line breaks, then show me where the letterforms differ.” |
 
 ## Setup
@@ -46,11 +46,11 @@ Ask the agent to call `catalogue_fonts` without arguments to verify the index.
 
 **Exhibition graphics · `shortlist`**
 
-Require a 5% reduction in the mean advance of `n` and `o`. Hold the x-height-to-cap-height ratio within 0.03 and stem thickness within 0.01 em of Inter. Verify the title separately against the 11 em measure.
+Require a 5% reduction in the mean advance of `n` and `o`. Hold the x-height-to-cap-height ratio within 0.03 and stem thickness within 0.01 em of Univers 55 Roman. Verify the title separately against the 11 em measure.
 
 ```json
 {
-  "anchor": "Inter",
+  "anchor": "Univers 55 Roman",
   "criteria": {"classes": ["sans"]},
   "change": {"advance_no_em": "less"},
   "min_change_pct": 5,
